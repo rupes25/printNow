@@ -1,0 +1,254 @@
+.print-card {
+  width: 100%;
+  max-width: 360px;
+
+  overflow: hidden;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  box-shadow: 0 8px 25px rgba(11, 43, 38, 0.06);
+
+  transition: 0.25s ease;
+}
+
+.print-card:hover {
+  transform: translateY(-4px);
+
+  box-shadow: 0 16px 35px rgba(11, 43, 38, 0.1);
+}
+
+
+/* =========================
+   DOCUMENT VISUAL
+========================= */
+
+.print-card-image {
+  height: 180px;
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(142, 182, 155, 0.35),
+      transparent 55%
+    ),
+    var(--surface-soft, #edf7ef);
+}
+
+.document-icon {
+  width: 105px;
+  height: 125px;
+
+  position: relative;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  padding-bottom: 22px;
+
+  background: var(--white);
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  box-shadow: 0 12px 25px rgba(11, 43, 38, 0.1);
+
+  transform: rotate(-3deg);
+}
+
+.document-icon::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  width: 27px;
+  height: 27px;
+
+  background: var(--light);
+
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.document-icon::after {
+  content: "";
+
+  position: absolute;
+  top: 27px;
+  left: 20px;
+
+  width: 62px;
+  height: 5px;
+
+  border-radius: 10px;
+
+  background: var(--green);
+
+  box-shadow:
+    0 12px 0 var(--border),
+    0 24px 0 var(--border),
+    0 36px 0 var(--border);
+}
+
+.document-icon span {
+  position: relative;
+  z-index: 2;
+
+  color: var(--green);
+
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.print-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  padding: 6px 9px;
+
+  border-radius: 50px;
+
+  background: var(--white);
+
+  color: var(--green);
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+
+  box-shadow: 0 4px 12px rgba(11, 43, 38, 0.08);
+}
+
+
+/* =========================
+   CONTENT
+========================= */
+
+.print-card-content {
+  padding: 20px;
+}
+
+.print-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+.print-card-heading h3 {
+  color: var(--text);
+
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+
+.print-card-heading p {
+  margin-top: 4px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+}
+
+
+/* Rate */
+
+.print-rate {
+  flex-shrink: 0;
+
+  color: var(--green);
+
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.print-rate span {
+  color: var(--muted);
+
+  font-size: 9px;
+  font-weight: 600;
+}
+
+
+/* Info */
+
+.print-card-info {
+  margin-top: 17px;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  color: var(--muted);
+
+  font-size: 9px;
+}
+
+.print-card-info span:first-child {
+  color: var(--green);
+}
+
+
+/* Button */
+
+.change-price-btn {
+  width: 100%;
+
+  margin-top: 18px;
+  padding: 12px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  border-radius: 8px;
+
+  background: var(--green);
+  color: var(--white);
+
+  font-size: 11px;
+  font-weight: 700;
+
+  transition: 0.2s ease;
+}
+
+.change-price-btn:hover {
+  background: var(--forest);
+
+  transform: translateY(-1px);
+}
+
+.change-price-btn span {
+  font-size: 17px;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 500px) {
+  .print-card {
+    max-width: 100%;
+  }
+
+  .print-card-image {
+    height: 160px;
+  }
+
+  .print-card-content {
+    padding: 17px;
+  }
+}

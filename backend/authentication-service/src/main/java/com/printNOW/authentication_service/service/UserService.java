@@ -1,0 +1,156 @@
+package com.printNOW.authentication_service.service;
+
+import com.printNOW.authentication_service.dto.LoginReq;
+import com.printNOW.authentication_service.dto.RegisterReq;
+import com.printNOW.authentication_service.dto.RegisterRes;
+import com.printNOW.authentication_service.model.Users;
+import com.printNOW.authentication_service.repository.UserRepository;
+import com.printNOW.authentication_service.security.JwtService;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    public RegisterRes register(RegisterReq req,HttpServletResponse response){
+        String name = normalize(req.getName());
+        String username = normalize(req.getUsername());
+        String email = normalize(req.getEmail());
+        String phoneNo = normalize(req.getPhoneNo());
+        String password = req.getPassword();
+
+        if(username == null || email == null ||name == null || phoneNo == null || password == null || req.getRole() == null){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "All registration fields are required.");
+        }
+
+        email = email.toLowerCase();
+        if(userRepository.existsByUsername(username) || userRepository.existsByEmail(email)){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This username or email is already taken.");
+        }
+
+        Users users = new Users();
+        users.setEmail(email);
+        users.setUsername(username);
+        users.setName(name);
+        users.setPhoneNo(phoneNo);
+        users.setPassword(
+                passwordEncoder.encode(password)
+        );
+        users.setRole(req.getRole());
+
+        Users savedUsers = userRepository.save(users);
+
+        String token = jwtService.generateToken(savedUsers);
+        setTokenCookie(response,token);
+
+        return mapToDto(savedUsers, "User registered successfully.");
+    }
+
+    public RegisterRes login(LoginReq req, HttpServletResponse response) {
+
+        String usernameOrEmail = normalize(
+                req.getEmail() != null ? req.getEmail() : req.getUsernameOrEmail()
+        );
+        String password = req.getPassword();
+
+        if (usernameOrEmail == null || password == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email and password are required.");
+        }
+
+        String login = usernameOrEmail.toLowerCase();
+        Users users = userRepository.findByUsername(usernameOrEmail)
+                .or(() -> userRepository.findByEmail(login))
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid login credentials.")
+                );
+
+        if (!passwordEncoder.matches(password, users.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid login credentials.");
+        }
+
+        String token = jwtService.generateToken(users);
+
+        setTokenCookie(response, token);
+
+        return mapToDto(users, "Login successful.");
+    }
+
+
+    public void logout(HttpServletResponse response){
+        ResponseCookie cookie = ResponseCookie
+                .from("token","")
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
+        response.addHeader(
+                HttpHeaders.SET_COOKIE,
+                cookie.toString()
+        );
+
+    }
+
+    public RegisterRes getProfile(Authentication authentication) {
+        Users user = userRepository.findById(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "User account was not found."
+                ));
+        return mapToDto(user, "Profile loaded.");
+    }
+
+
+
+    private void setTokenCookie(HttpServletResponse response, String token) {
+        ResponseCookie cookie = ResponseCookie.from("token", token)
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(24 * 60 * 60)
+                .sameSite("Lax")
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+
+    private RegisterRes mapToDto(Users auth, String message){
+        RegisterRes res = new RegisterRes();
+        res.setMessage(message);
+
+        RegisterRes.AuthUser user = new RegisterRes.AuthUser();
+        user.setId(auth.getId());
+        user.setEmail(auth.getEmail());
+        user.setUsername(auth.getUsername());
+        user.setName(auth.getName());
+        user.setPhoneNo(auth.getPhoneNo());
+        user.setRole(auth.getRole());
+        res.setUser(user);
+        return res;
+    }
+
+    private String normalize(String value){
+        if(value == null){
+            return null;
+        }
+        String trimmedValue = value.trim();
+        if(trimmedValue.isEmpty()){
+            return null;
+        }
+        return trimmedValue;
+    }
+
+}

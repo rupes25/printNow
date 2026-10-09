@@ -1,0 +1,701 @@
+.component-create-card {
+  width: min(700px, 100%);
+
+  margin: 0 auto;
+  padding: 23px;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  background: var(--surface);
+
+  box-shadow: 0 12px 30px rgba(11, 43, 38, 0.06);
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.component-create-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+.component-eyebrow {
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+
+  color: var(--green);
+}
+
+.component-create-header h2 {
+  margin: 0 0 5px;
+
+  font-size: 22px;
+  line-height: 1.15;
+
+  letter-spacing: -0.03em;
+
+  color: var(--darkest);
+}
+
+.component-create-header p {
+  max-width: 470px;
+
+  margin: 0;
+
+  font-size: 11px;
+  line-height: 1.55;
+
+  color: var(--text-muted);
+}
+
+.component-header-mark {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: var(--surface-soft);
+
+  font-size: 21px;
+
+  color: var(--green);
+}
+
+/* =========================
+   DIVIDER
+========================= */
+
+.component-divider {
+  height: 1px;
+
+  margin: 18px 0 19px;
+
+  background: var(--border);
+}
+
+/* =========================
+   SECTION HEADING
+========================= */
+
+.form-section-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  margin-bottom: 13px;
+}
+
+.form-section-heading > span {
+  width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 7px;
+
+  background: var(--dark);
+
+  font-size: 8px;
+  font-weight: 800;
+
+  color: var(--sage);
+}
+
+.form-section-heading strong {
+  display: block;
+
+  margin-bottom: 1px;
+
+  font-size: 11px;
+
+  color: var(--dark);
+}
+
+.form-section-heading small {
+  display: block;
+
+  font-size: 9px;
+
+  color: var(--text-muted);
+}
+
+.facilities-heading {
+  margin-top: 21px;
+}
+
+/* =========================
+   FIELD
+========================= */
+
+.component-field {
+  margin-bottom: 14px;
+}
+
+.component-field > label {
+  display: block;
+
+  margin-bottom: 6px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  color: var(--dark);
+}
+
+.component-field > label b {
+  color: var(--green);
+}
+
+/* =========================
+   TEXT INPUT
+========================= */
+
+.component-field input[type="text"],
+.component-field textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  outline: none;
+
+  background: var(--white);
+
+  font-family: inherit;
+  font-size: 11px;
+
+  color: var(--dark);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.component-field input[type="text"] {
+  height: 40px;
+
+  padding: 0 12px;
+}
+
+.component-field textarea {
+  min-height: 60px;
+
+  padding: 10px 12px;
+
+  resize: vertical;
+}
+
+.component-field input::placeholder,
+.component-field textarea::placeholder {
+  color: #9aaca4;
+}
+
+.component-field input[type="text"]:focus,
+.component-field textarea:focus {
+  border-color: var(--sage);
+
+  box-shadow: 0 0 0 3px rgba(142, 182, 155, 0.13);
+}
+
+/* =========================
+   PRICE
+========================= */
+
+.price-input {
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  background: var(--white);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.price-input:focus-within {
+  border-color: var(--sage);
+
+  box-shadow: 0 0 0 3px rgba(142, 182, 155, 0.13);
+}
+
+.price-input > span {
+  width: 35px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  color: var(--green);
+}
+
+.price-input input {
+  flex: 1;
+
+  height: 100%;
+
+  padding: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  font-family: inherit;
+  font-size: 11px;
+
+  color: var(--dark);
+}
+
+.price-input small {
+  margin-right: 11px;
+
+  font-size: 8px;
+
+  color: var(--text-muted);
+}
+
+/* =========================
+   FACILITIES
+========================= */
+
+.facility-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 9px;
+}
+
+.facility-card {
+  position: relative;
+
+  min-width: 0;
+
+  padding: 10px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: var(--surface);
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.facility-card:hover {
+  border-color: var(--sage);
+
+  transform: translateY(-1px);
+}
+
+.facility-card.selected {
+  border-color: var(--green);
+
+  background: var(--surface-soft);
+}
+
+.facility-card input {
+  position: absolute;
+
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+/* =========================
+   FACILITY ICON
+========================= */
+
+.facility-icon {
+  width: 34px;
+  height: 34px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 7px;
+
+  background: var(--dark);
+
+  font-size: 7px;
+  font-weight: 800;
+
+  color: var(--sage);
+}
+
+.facility-icon.color {
+  background: var(--green);
+
+  color: var(--white);
+}
+
+/* =========================
+   FACILITY TEXT
+========================= */
+
+.facility-text {
+  min-width: 0;
+}
+
+.facility-text strong {
+  display: block;
+
+  margin-bottom: 2px;
+
+  font-size: 10px;
+
+  color: var(--dark);
+}
+
+.facility-text span {
+  display: block;
+
+  overflow: hidden;
+
+  font-size: 8px;
+
+  color: var(--text-muted);
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* =========================
+   CHECK
+========================= */
+
+.facility-check {
+  width: 18px;
+  height: 18px;
+
+  flex-shrink: 0;
+
+  margin-left: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border);
+  border-radius: 50%;
+
+  font-size: 8px;
+
+  color: transparent;
+}
+
+.facility-card.selected .facility-check {
+  border-color: var(--green);
+
+  background: var(--green);
+
+  color: var(--white);
+}
+
+/* =========================
+   SIDE ICON
+========================= */
+
+.side-icon {
+  width: 34px;
+  height: 34px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 2px;
+
+  border-radius: 7px;
+
+  background: var(--surface-soft);
+}
+
+.side-icon span {
+  width: 10px;
+  height: 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--sage);
+  border-radius: 2px;
+
+  background: var(--white);
+
+  font-size: 6px;
+
+  color: var(--green);
+}
+
+.side-icon.double span:first-child {
+  transform: rotate(-5deg);
+}
+
+.side-icon.double span:last-child {
+  transform: rotate(5deg);
+}
+
+/* =========================
+   SUMMARY
+========================= */
+
+.selected-summary {
+  margin: 3px 0 13px;
+
+  padding: 9px 11px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  background: var(--surface-soft);
+}
+
+.summary-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 6px;
+}
+
+.summary-title span {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+
+  color: var(--text-muted);
+}
+
+.summary-title strong {
+  width: 18px;
+  height: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: var(--green);
+
+  font-size: 8px;
+
+  color: var(--white);
+}
+
+.summary-list {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 5px;
+}
+
+.summary-list span {
+  padding: 4px 7px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface);
+
+  font-size: 8px;
+  font-weight: 700;
+
+  color: var(--green);
+}
+
+.summary-list small {
+  font-size: 8px;
+
+  color: var(--text-muted);
+}
+
+/* =========================
+   NOTE
+========================= */
+
+.component-note {
+  padding: 9px 11px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  border-radius: 8px;
+
+  background: var(--surface-soft);
+}
+
+.component-note > span {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: var(--sage);
+
+  font-size: 9px;
+  font-weight: 800;
+
+  color: var(--darkest);
+}
+
+.component-note p {
+  margin: 0;
+
+  font-size: 9px;
+  line-height: 1.4;
+
+  color: var(--text-muted);
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+.create-component-btn {
+  width: 100%;
+  height: 43px;
+
+  margin-top: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: var(--green);
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+
+  color: var(--white);
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.create-component-btn span {
+  font-size: 15px;
+
+  transition: transform 0.2s ease;
+}
+
+.create-component-btn:hover {
+  background: var(--dark);
+
+  transform: translateY(-1px);
+
+  box-shadow: 0 7px 15px rgba(35, 83, 71, 0.15);
+}
+
+.create-component-btn:hover span {
+  transform: translateX(3px);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+  .component-create-card {
+    width: 100%;
+
+    padding: 18px;
+
+    border-radius: 16px;
+  }
+
+  .component-create-header h2 {
+    font-size: 20px;
+  }
+
+  .component-create-header p {
+    font-size: 10px;
+  }
+
+  .facility-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  .component-create-card {
+    padding: 16px;
+  }
+
+  .component-header-mark {
+    width: 37px;
+    height: 37px;
+  }
+
+  .facility-card {
+    padding: 9px;
+  }
+}

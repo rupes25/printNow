@@ -1,0 +1,234 @@
+
+.shop-card {
+  width: 100%;
+
+  overflow: hidden;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  box-shadow: 0 8px 25px rgba(11, 43, 38, 0.06);
+
+  transition: 0.25s ease;
+}
+
+.shop-card:hover {
+  transform: translateY(-4px);
+
+  box-shadow: 0 16px 35px rgba(11, 43, 38, 0.1);
+}
+
+
+/* Image */
+
+.shop-image {
+  height: 180px;
+
+  position: relative;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--light),
+      var(--surface-soft, #edf7ef)
+    );
+}
+
+.shop-image img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--green);
+
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 5px;
+
+  opacity: 0.18;
+}
+
+
+/* Status */
+
+.shop-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 9px;
+
+  border-radius: 50px;
+
+  background: rgba(255, 255, 255, 0.92);
+
+  color: var(--green);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  box-shadow: 0 4px 12px rgba(11, 43, 38, 0.08);
+}
+
+.shop-status span {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: var(--sage);
+}
+
+
+/* Content */
+
+.shop-content {
+  padding: 20px;
+}
+
+.shop-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  gap: 15px;
+}
+
+.shop-heading h3 {
+  color: var(--text);
+
+  font-size: 19px;
+  font-weight: 750;
+
+  letter-spacing: -0.5px;
+}
+
+.shop-location {
+  display: block;
+
+  margin-top: 4px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+}
+
+
+/* Rating */
+
+.shop-rating {
+  flex-shrink: 0;
+
+  padding: 5px 8px;
+
+  border-radius: 6px;
+
+  background: var(--surface-soft, #edf7ef);
+
+  color: var(--green);
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+/* Description */
+
+.shop-description {
+  min-height: 42px;
+
+  margin-top: 14px;
+
+  color: var(--muted);
+
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+
+/* Meta */
+
+.shop-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 15px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+}
+
+.shop-meta span:first-child {
+  color: var(--green);
+}
+
+
+/* Button */
+
+.shop-btn {
+  width: 100%;
+
+  margin-top: 19px;
+  padding: 12px 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  border-radius: 8px;
+
+  background: var(--green);
+  color: var(--white);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  transition: 0.2s ease;
+}
+
+.shop-btn:hover {
+  background: var(--forest);
+  transform: translateY(-1px);
+}
+
+.shop-btn span {
+  font-size: 17px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 500px) {
+  .shop-image {
+    height: 160px;
+  }
+
+  .shop-content {
+    padding: 17px;
+  }
+
+  .shop-heading h3 {
+    font-size: 17px;
+  }
+}
