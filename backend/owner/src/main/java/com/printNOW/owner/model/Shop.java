@@ -24,6 +24,9 @@ public class Shop {
     @Column(nullable = true)
     private String ownerId;
 
+    @Column(length = 1000)
+    private String imageUrl;
+
 
 
     @NotBlank(message = "Shop Name is required.")

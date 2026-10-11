@@ -15,7 +15,7 @@ const ProfilePicInfo = () => {
   return (
     <div className="profile-menu">
       <div className="profile-header">
-        <div className="profile-large-avatar">U</div>
+        <div className="profile-large-avatar">{user?.username.charAt(0)}</div>
 
         <div>
           <h4>Welcome back!</h4>

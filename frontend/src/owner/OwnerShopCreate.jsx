@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {ownerApi} from "../api/axios";
 import "../css/ownerCSS/OwnerShopCreate.css";
@@ -11,13 +11,39 @@ const OwnerShopCreate = () => {
   const [rating, setRating] = useState("");
   const [review, setReview] = useState("");
   const [status, setStatus] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    };
+  }, [imagePreview]);
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    setImageFile(file);
+    setImagePreview(file ? URL.createObjectURL(file) : "");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!imageFile) {
+      alert("Please choose a shop image");
+      return;
+    }
+
     try {
+      setIsSubmitting(true);
+      const imageData = new FormData();
+      imageData.append("file", imageFile);
+      const uploadResponse = await ownerApi.post("/images/upload", imageData);
+
       const response = await ownerApi.post("/owner/shop/register", {
         name,
+        imageUrl: uploadResponse.data.imageUrl,
         description,
         rating: Number(rating),
         review: Number(review),
@@ -33,9 +59,12 @@ const OwnerShopCreate = () => {
       setRating("");
       setReview("");
       setStatus("");
+      setImageFile(null);
     } catch (err) {
       alert(err.response?.data?.message || "Something went wrong");
       console.log(err);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -102,12 +131,16 @@ const OwnerShopCreate = () => {
 
           <form onSubmit={handleSubmit}>
             <div className="image-upload">
-              <div className="upload-icon">↑</div>
+              {imagePreview ? (
+                <img className="upload-preview" src={imagePreview} alt="Shop preview" />
+              ) : (
+                <div className="upload-icon">↑</div>
+              )}
 
               <div className="upload-content">
                 <strong>Shop image</strong>
                 <span>
-                  Upload a clear image of your printing shop
+                  {imageFile?.name || "Upload a clear image of your printing shop"}
                 </span>
               </div>
 
@@ -117,6 +150,8 @@ const OwnerShopCreate = () => {
                   id="shopImage"
                   type="file"
                   accept="image/*"
+                  required
+                  onChange={handleImageChange}
                 />
               </label>
             </div>
@@ -206,8 +241,8 @@ const OwnerShopCreate = () => {
               these details while choosing a printing shop.
             </div>
 
-            <button type="submit" className="create-shop-button">
-              Create shop
+            <button type="submit" className="create-shop-button" disabled={isSubmitting}>
+              {isSubmitting ? "Uploading image..." : "Create shop"}
               <span>→</span>
             </button>
           </form>

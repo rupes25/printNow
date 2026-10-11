@@ -16,6 +16,9 @@ public class ShopRequest {
     private String name;
 
     @NotBlank
+    private String imageUrl;
+
+    @NotBlank
     @Size(min = 10, max = 1000)
     private String description;
 

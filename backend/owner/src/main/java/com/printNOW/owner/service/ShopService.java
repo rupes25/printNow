@@ -25,6 +25,7 @@ public class ShopService {
         Shop shop = new Shop();
         shop.setOwnerId(ownerId);
         shop.setShopName(request.getName().trim());
+        shop.setImageUrl(request.getImageUrl());
         shop.setDescription(request.getDescription().trim());
         shop.setRating(request.getRating());
         shop.setReview(request.getReview());
@@ -60,6 +61,7 @@ public class ShopService {
         return shop;
     }
 
+
     public Shop getActiveShop(String shopId) {
         return shopRepository.findById(shopId)
                 .filter(item -> item.getStatusInfo() == ShopStatus.ACTIVE)
@@ -69,6 +71,7 @@ public class ShopService {
     public ShopResponse toResponse(Shop shop) {
         ShopResponse response = new ShopResponse();
         response.setId(shop.getShopId());
+        response.setImage(shop.getImageUrl());
         response.setName(shop.getShopName());
         response.setDescription(shop.getDescription());
         response.setRating(shop.getRating());

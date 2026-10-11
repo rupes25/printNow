@@ -30,6 +30,7 @@ public class SecurityConfig {
                         )
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/images/**").hasRole("OWNER")
                         .requestMatchers("/api/owner/**").hasRole("OWNER")
                         .requestMatchers("/api/user/**").hasRole("USER")
                         .anyRequest().denyAll()

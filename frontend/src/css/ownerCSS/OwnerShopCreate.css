@@ -220,6 +220,14 @@
   font-weight: 700;
 }
 
+.upload-preview {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
 .upload-content {
   min-width: 0;
   display: flex;
@@ -416,6 +424,12 @@
 
 .create-shop-button:active {
   transform: translateY(0);
+}
+
+.create-shop-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+  transform: none;
 }
 
 /* ANIMATIONS */

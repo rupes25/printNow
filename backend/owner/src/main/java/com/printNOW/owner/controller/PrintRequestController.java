@@ -21,6 +21,7 @@ public class PrintRequestController {
         return getByStatus(authentication, PrintRequestStatus.PENDING);
     }
 
+
     @GetMapping("/accepted")
     public ResponseEntity<Map<String, Object>> getAccepted(Authentication authentication) {
         return getByStatus(authentication, PrintRequestStatus.ACCEPTED);
