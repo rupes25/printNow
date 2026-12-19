@@ -1,6 +1,7 @@
 package com.printNOW.owner.dto;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -25,7 +26,12 @@ public class PrintingServiceRequest {
 
     @NotNull
     @DecimalMin("0.0")
+    @Digits(integer = 8, fraction = 2)
     private BigDecimal price;
+
+    private Boolean available = true;
+    private Boolean pdf = true;
+    private Boolean image = true;
 
     @NotEmpty
     private List<@NotBlank String> printMode;

@@ -196,3 +196,32 @@
     gap: 12px;
   }
 }
+
+.print-request-card,
+.user-notification {
+  overflow-wrap: anywhere;
+}
+
+.print-request-card p,
+.file-download {
+  font-size: 13px;
+  color: var(--green);
+  margin: 8px 0;
+}
+
+.file-download {
+  display: block;
+  background: transparent;
+  text-decoration: underline;
+}
+
+.request-footer .reject-btn,
+.notification-status.rejected {
+  background: #fff1ed;
+  color: #943d32;
+}
+
+.request-footer {
+  gap: 10px;
+  flex-wrap: wrap;
+}

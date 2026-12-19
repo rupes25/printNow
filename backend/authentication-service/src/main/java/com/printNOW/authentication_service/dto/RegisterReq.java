@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class RegisterReq {
     @NotBlank(message = "Email is required")
+    @Size(max = 255)
     @Email(message = "Email should be valid")
     private String email;
 

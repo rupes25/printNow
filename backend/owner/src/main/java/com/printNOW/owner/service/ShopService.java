@@ -16,6 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ShopService {
     private final ShopRepository shopRepository;
+    private final ImageService imageService;
 
     public ShopResponse createShop(ShopRequest request, String ownerId) {
         if (ownerId == null || ownerId.isBlank()) {
@@ -24,6 +25,20 @@ public class ShopService {
 
         Shop shop = new Shop();
         shop.setOwnerId(ownerId);
+        return saveShop(shop, request);
+    }
+
+    public ShopResponse updateShop(String shopId, ShopRequest request, String ownerId) {
+        return saveShop(getOwnedShop(shopId, ownerId), request);
+    }
+
+    private ShopResponse saveShop(Shop shop, ShopRequest request) {
+        if (!request.getImageUrl().equals(shop.getImageUrl()) && !imageService.isShopImage(request.getImageUrl(), shop.getOwnerId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Upload a shop image first.");
+        }
+        if (request.getName().trim().length() < 3 || request.getDescription().trim().length() < 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid shop name and description.");
+        }
         shop.setShopName(request.getName().trim());
         shop.setImageUrl(request.getImageUrl());
         shop.setDescription(request.getDescription().trim());
@@ -43,15 +58,13 @@ public class ShopService {
     public List<ShopResponse> getAvailableShops() {
         return shopRepository.findByStatusInfoOrderByCreatedAtDesc(ShopStatus.ACTIVE)
                 .stream()
+                .filter(shop -> shop.getOwnerId() != null && !shop.getOwnerId().isBlank())
                 .map(this::toResponse)
                 .toList();
     }
 
     public ShopResponse getAvailableShop(String shopId) {
-        Shop shop = shopRepository.findById(shopId)
-                .filter(item -> item.getStatusInfo() == ShopStatus.ACTIVE)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shop not found."));
-        return toResponse(shop);
+        return toResponse(getActiveShop(shopId));
     }
 
     public Shop getOwnedShop(String shopId, String ownerId) {
@@ -64,7 +77,8 @@ public class ShopService {
 
     public Shop getActiveShop(String shopId) {
         return shopRepository.findById(shopId)
-                .filter(item -> item.getStatusInfo() == ShopStatus.ACTIVE)
+                .filter(item -> item.getStatusInfo() == ShopStatus.ACTIVE
+                        && item.getOwnerId() != null && !item.getOwnerId().isBlank())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shop not found."));
     }
 

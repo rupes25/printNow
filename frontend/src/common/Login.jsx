@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-// import {authApi} from "../api/axios";
+import toast from "react-hot-toast";
 import {authApi} from "../api/axios"
 import "../css/commonCSS/Login.css";
 import { useAuth } from "../auth/useAuth";
@@ -11,10 +11,15 @@ const Login = () => {
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
-  const { refreshUser } = useAuth();
+  const { refreshUser, isLoading } = useAuth();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (isSubmitting || isLoading) return;
+    setIsSubmitting(true);
+    setError("");
 
     try {
       const response = await authApi.post("/login", {
@@ -22,23 +27,19 @@ const Login = () => {
         password,
       });
 
-      alert("Login successful");
-      console.log(response.data);
-
-      setEmail("");
-      setPassword("");
-
-      const authenticatedUser = await refreshUser();
-      const role = authenticatedUser?.role || response.data.user?.role || response.data.role;
-
-      if (role === "user") {
-        navigate("/user/home", { replace: true });
-      } else {
-        navigate("/owner/home", { replace: true });
+      const user = await refreshUser();
+      if (!user || user.id !== response.data.user?.id) {
+        const message = "Could not verify your session. Enable cookies and log in again.";
+        setError(message);
+        toast.error(message, { id: "session" });
+        return;
       }
+      toast.success("Login successful.", { id: "auth" });
+      navigate("/" + user.role + "/home", { replace: true });
     } catch (err) {
-      alert("Error in login");
-      console.log(err);
+      setError(err.userMessage || "Unable to log in.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -96,7 +97,6 @@ const Login = () => {
             <div className="input-group">
               <div className="password-label">
                 <label htmlFor="password">Password</label>
-                <button type="button">Forgot password?</button>
               </div>
 
               <input
@@ -109,7 +109,8 @@ const Login = () => {
               />
             </div>
 
-            <button className="login-btn" type="submit">
+            {error && <p className="request-form-error">{error}</p>}
+            <button className="login-btn" type="submit" disabled={isLoading || isSubmitting}>
               Login
               <span>→</span>
             </button>

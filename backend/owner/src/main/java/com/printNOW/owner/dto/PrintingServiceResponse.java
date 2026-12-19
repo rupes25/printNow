@@ -14,6 +14,10 @@ public class PrintingServiceResponse {
     private String printName;
     private String description;
     private BigDecimal price;
+
+    private Boolean available = true;
+    private Boolean pdf = true;
+    private Boolean image = true;
     private List<String> printMode;
     private List<String> side;
 }

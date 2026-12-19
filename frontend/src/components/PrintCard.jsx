@@ -12,10 +12,10 @@ const PrintCard = ({ service }) => {
     <article className="print-card">
       <div className="print-card-image">
         <div className="document-icon">
-          <span>PDF</span>
+          <span>{service.pdf ? "PDF" : "IMG"}</span>
         </div>
 
-        <span className="print-badge">PRINT SERVICE</span>
+        <span className="print-badge">{service.available ? "PRINT SERVICE" : "Unavailable"}</span>
       </div>
 
       <div className="print-card-content">
@@ -31,11 +31,15 @@ const PrintCard = ({ service }) => {
         </div>
 
         <div className="print-card-info">
+          <span>{[service.pdf && "PDF", service.image && "Image"].filter(Boolean).join(" / ")}</span>
           <span>{printModes}</span>
           <span>•</span>
           <span>{sides}</span>
         </div>
 
+        <button className="change-price-btn" onClick={() => navigate("/owner/services", {
+          state: { service, shopId: service.shopId },
+        })}>Edit service</button>
         <button
           className="change-price-btn"
           onClick={() => navigate(`/owner/pricing/zone/${service._id}`)}

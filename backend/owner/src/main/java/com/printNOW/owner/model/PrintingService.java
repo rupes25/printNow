@@ -46,6 +46,10 @@ public class PrintingService {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
+    private Boolean available = true;
+    private Boolean pdf = true;
+    private Boolean image = true;
+
     @ElementCollection
     @CollectionTable(name = "printing_service_modes", joinColumns = @JoinColumn(name = "service_id"))
     @Column(name = "print_mode", nullable = false)

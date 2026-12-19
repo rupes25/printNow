@@ -84,7 +84,7 @@
   color: #9a7420;
 }
 
-.notification-status.approved {
+.notification-status.accepted {
   background: var(--light);
   color: var(--green);
 }

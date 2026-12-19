@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { useAuth } from "../auth/useAuth";
 import {authApi} from "../api/axios";
 import "../css/commonCSS/Signup.css";
 
@@ -12,9 +14,15 @@ const Signup = () => {
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
+  const { refreshUser, isLoading } = useAuth();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting || isLoading) return;
+    setIsSubmitting(true);
+    setError("");
 
     try {
       const response = await authApi.post("/register", {
@@ -26,20 +34,19 @@ const Signup = () => {
         password,
       });
 
-      console.log(response.data);
-      alert("Account created successfully");
-
-      setName("");
-      setEmail("");
-      setUsername("");
-      setRole("");
-      setPhoneNo("");
-      setPassword("");
-
-      navigate("/login");
+      const user = await refreshUser();
+      if (!user || user.id !== response.data.user?.id) {
+        const message = "Could not verify your session. Enable cookies and log in again.";
+        setError(message);
+        toast.error(message, { id: "session" });
+        return;
+      }
+      toast.success("Account created successfully.", { id: "auth" });
+      navigate("/" + user.role + "/home", { replace: true });
     } catch (err) {
-      alert("Error in registering the user");
-      console.log(err);
+      setError(err.userMessage || "Unable to register.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -83,7 +90,7 @@ const Signup = () => {
               <div className="input-group">
                 <label htmlFor="name">Full name</label>
                 <input
-                  id="name"
+                  id="name" minLength={3} maxLength={30}
                   type="text"
                   required
                   placeholder="John Doe"
@@ -95,7 +102,7 @@ const Signup = () => {
               <div className="input-group">
                 <label htmlFor="username">Username</label>
                 <input
-                  id="username"
+                  id="username" pattern="[a-zA-Z0-9_]{3,15}" title="Use 3–15 letters, numbers or underscores"
                   type="text"
                   required
                   placeholder="johndoe"
@@ -119,7 +126,7 @@ const Signup = () => {
               <div className="input-group">
                 <label htmlFor="phoneNo">Phone number</label>
                 <input
-                  id="phoneNo"
+                  id="phoneNo" pattern="[0-9]{10}" title="Enter 10 digits"
                   type="tel"
                   required
                   placeholder="9876543210"
@@ -148,7 +155,7 @@ const Signup = () => {
               <div className="input-group full-width">
                 <label htmlFor="password">Password</label>
                 <input
-                  id="password"
+                  id="password" minLength={8} maxLength={72}
                   type="password"
                   required
                   placeholder="Create a password"
@@ -158,7 +165,8 @@ const Signup = () => {
               </div>
             </div>
 
-            <button className="signup-submit" type="submit">
+            {error && <p className="request-form-error">{error}</p>}
+            <button className="signup-submit" type="submit" disabled={isLoading || isSubmitting}>
               Create account
               <span>→</span>
             </button>

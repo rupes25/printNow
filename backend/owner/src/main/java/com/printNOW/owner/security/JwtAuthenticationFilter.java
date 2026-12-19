@@ -46,7 +46,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     .getPayload();
             String subject = claims.getSubject();
             String role = claims.get("role", String.class);
-            if (subject == null || subject.isBlank() || role == null || role.isBlank()) {
+            if (subject == null || subject.isBlank() || claims.getExpiration() == null
+                    || !("USER".equals(role) || "OWNER".equals(role))) {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid authentication token.");
                 return;
             }

@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./useAuth";
 
 const homeForRole = (role) => (role === "owner" ? "/owner/home" : "/user/home");
@@ -12,14 +12,14 @@ const ProtectedRoute = ({ children, role }) => {
     }
 
     if (!user) {
-        return <Navigate to="/" replace state={{ from: location }} />;
+        return <Navigate to="/login" replace state={{ from: location }} />;
     }
 
     if (role && user.role !== role) {
         return <Navigate to={homeForRole(user.role)} replace />;
     }
 
-    return children;
+    return children || <Outlet />;
 };
 
 export default ProtectedRoute;

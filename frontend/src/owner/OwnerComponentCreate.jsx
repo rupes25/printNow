@@ -1,20 +1,27 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
+import { ownerApi, warn } from "../api/axios";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import "../css/ownerCSS/OwnerComponentCreate.css";
-import { ownerApi } from "../api/axios";
-import { useLocation } from "react-router-dom";
 
 const OwnerComponentCreate = () => {
 
-    const location = useLocation()
-
-
-    const [formData, setFormData] = useState({
+    const { state } = useLocation();
+    const navigate = useNavigate();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const service = state?.service;
+    const [formData, setFormData] = useState(service || {
+        pdf: true,
+        image: true,
+        available: true,
         printName: "",
         description: "",
         price: "",
         printMode: [],
         side: [],
     });
+
+    if (!state?.shopId) return <Navigate to="/owner/pricing" replace />;
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -41,50 +48,34 @@ const OwnerComponentCreate = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        if (isSubmitting) return;
+        if (!formData.printMode.length) return warn("Select at least one print mode.");
+        if (!formData.side.length) return warn("Select at least one printing side.");
+        if (!formData.pdf && !formData.image) return warn("Select a file format.");
+        if (!formData.printName.trim() || !formData.description.trim()) return warn("Enter the service name and description.");
+
+        const printData = {
+            printName: formData.printName.trim(),
+            description: formData.description.trim(),
+            price: Number(formData.price),
+            printMode: formData.printMode,
+            side: formData.side,
+            pdf: formData.pdf,
+            image: formData.image,
+            available: formData.available,
+            shopId: state.shopId,
+        };
+
+        setIsSubmitting(true);
         try {
-            if (formData.printMode.length === 0) {
-                alert("Please select at least one print mode.");
-                return;
-            }
-
-            if (formData.side.length === 0) {
-                alert("Please select at least one printing side.");
-                return;
-            }
-
-            const printData = {
-                printName: formData.printName.trim(),
-                description: formData.description.trim(),
-                price: Number(formData.price),
-                printMode: formData.printMode,
-                side: formData.side,
-                shopId: location.state?.shopId,
-            };
-
-            if (!printData.shopId) {
-                alert("Create a shop before adding a service.");
-                return;
-            }
-
-            console.log("Print component data:", printData);
-
-            // Backend API
-            await ownerApi.post("/owner/shop/service", printData)
-            alert("Service created successfully.")
-
-            setFormData({
-                printName: "",
-                description: "",
-                price: "",
-                printMode: [],
-                side: [],
-            });
-
-
-        }
-        catch (err) {
-            alert("Something went wrong")
-            console.log(err)
+            if (service) await ownerApi.put("/owner/shop/service/" + service._id, printData);
+            else await ownerApi.post("/owner/shop/service", printData);
+            toast.success(service ? "Service updated." : "Service created successfully.");
+            navigate("/owner/pricing?shopId=" + state.shopId);
+        } catch (err) {
+            if (!err.userMessage) toast.error("Unable to save service.");
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -98,7 +89,7 @@ const OwnerComponentCreate = () => {
                         PRINT SERVICE
                     </span>
 
-                    <h2>Create printing option</h2>
+                    <h2>{service ? "Update printing option" : "Create printing option"}</h2>
 
                     <p>
                         Add your service details and select all facilities
@@ -106,9 +97,8 @@ const OwnerComponentCreate = () => {
                     </p>
                 </div>
 
-                <div className="component-header-mark">
-                    +
-                </div>
+                <button className="component-header-mark" aria-label="Back to shop"
+                    onClick={() => navigate("/owner/pricing?shopId=" + state.shopId)}>←</button>
             </div>
 
             <div className="component-divider"></div>
@@ -161,7 +151,7 @@ const OwnerComponentCreate = () => {
 
                 <div className="component-field">
                     <label htmlFor="price">
-                        Starting price <b>*</b>
+                        Price per page or image <b>*</b>
                     </label>
 
                     <div className="price-input">
@@ -175,7 +165,7 @@ const OwnerComponentCreate = () => {
                             onChange={handleChange}
                             placeholder="2"
                             min="0"
-                            step="0.5"
+                            step="0.01" max="99999999.99"
                             required
                         />
 
@@ -190,6 +180,19 @@ const OwnerComponentCreate = () => {
                     <div>
                         <strong>Available facilities</strong>
                         <small>Select all facilities your shop provides</small>
+                    </div>
+                </div>
+
+                <div className="component-field">
+                    <label>File formats and availability</label>
+                    <div className="service-options">
+                        {["pdf", "image", "available"].map((field) => (
+                            <label key={field}>
+                                <input type="checkbox" checked={formData[field]}
+                                    onChange={() => setFormData({ ...formData, [field]: !formData[field] })} />
+                                {{ pdf: "PDF", image: "JPG / PNG", available: "Available" }[field]}
+                            </label>
+                        ))}
                     </div>
                 </div>
 
@@ -391,9 +394,9 @@ const OwnerComponentCreate = () => {
                 {/* SUBMIT */}
                 <button
                     type="submit"
-                    className="create-component-btn"
+                    className="create-component-btn" disabled={isSubmitting}
                 >
-                    Create printing option
+                    {service ? "Update printing option" : "Create printing option"}
                     <span>→</span>
                 </button>
 

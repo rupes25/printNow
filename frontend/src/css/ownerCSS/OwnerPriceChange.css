@@ -489,3 +489,15 @@
     animation: none;
   }
 }
+.shop-picker {
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid var(--sage);
+  border-radius: 10px;
+  color: var(--green);
+}
+
+.shop-card-wrapper .shop-btn,
+.print-card .change-price-btn + .change-price-btn {
+  margin-top: 10px;
+}

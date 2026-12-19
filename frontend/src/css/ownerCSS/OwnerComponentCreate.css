@@ -699,3 +699,14 @@
     padding: 9px;
   }
 }
+.service-options {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--green);
+}
+
+.service-options input {
+  accent-color: var(--green);
+  margin-right: 6px;
+}

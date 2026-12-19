@@ -1,7 +1,7 @@
 
 import OwnerShop from "../components/OwnerShop";
 import PrintCard from "../components/PrintCard";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import "../css/ownerCSS/OwnerPriceChange.css";
 import { useEffect, useState } from "react";
 import {ownerApi} from "../api/axios";
@@ -9,6 +9,9 @@ import {ownerApi} from "../api/axios";
 const OwnerPriceChange = () => {
   const navigate = useNavigate();
 
+  const [params, setParams] = useSearchParams();
+  const shopId = params.get("shopId");
+  const [shops, setShops] = useState([]);
   const [shop, setShop] = useState(null);
   const [services, setServices] = useState([]);
   const [isLoadingShop, setIsLoadingShop] = useState(true);
@@ -24,11 +27,15 @@ const OwnerPriceChange = () => {
 
       try {
         const shopResponse = await ownerApi.get("/owner/shop/getshop");
-        const ownerShop = shopResponse.data?.shops?.[0] || null;
+        const list = shopResponse.data.shops;
+        const ownerShop = shopId ? list.find((item) => item._id === shopId) : list[0];
 
         if (!isMounted) return;
 
+        setShops(list);
         setShop(ownerShop);
+        setServices([]);
+        if (shopId && !ownerShop) setError("Shop not found.");
         setIsLoadingShop(false);
 
         if (!ownerShop) return;
@@ -41,7 +48,7 @@ const OwnerPriceChange = () => {
         }
       } catch (err) {
         if (isMounted) {
-          setError(err.response?.data?.message || "Unable to load pricing details.");
+          setError(err.userMessage || "Unable to load pricing details.");
         }
       } finally {
         if (isMounted) {
@@ -56,7 +63,7 @@ const OwnerPriceChange = () => {
     return () => {
       isMounted = false;
     };
-  }, [])
+  }, [shopId]);
 
 
   return (
@@ -148,9 +155,13 @@ const OwnerPriceChange = () => {
 
         <section className="shop-section">
           <div className="section-heading">
-            {/* <span>YOUR SHOP</span>
-            <h2>Current shop</h2> */}
-            {/* <p>Pricing changes will apply to this shop.</p> */}
+            {shops.length > 0 && (
+              <select className="shop-picker" aria-label="Shop" value={shop?._id || ""}
+                onChange={(event) => setParams({ shopId: event.target.value })}>
+                {!shop && <option value="">Choose a shop</option>}
+                {shops.map((item) => <option key={item._id} value={item._id}>{item.name}</option>)}
+              </select>
+            )}
           </div>
 
           {isLoadingShop && <p className="pricing-status">Loading shop...</p>}
@@ -158,6 +169,8 @@ const OwnerPriceChange = () => {
           {!isLoadingShop && shop && (
             <div className="shop-card-wrapper">
               <OwnerShop showBtn={false} props={shop} />
+              <button className="shop-btn" onClick={() => navigate("/owner/shopcreate", { state: { shop } })}>Edit shop</button>
+              <button className="shop-btn" onClick={() => navigate("/owner/services", { state: { shopId: shop._id } })}>Add service</button>
             </div>
           )}
 

@@ -31,6 +31,15 @@ public class ShopController {
         ));
     }
 
+    @PutMapping("/shop/{shopId}")
+    public ResponseEntity<Map<String, ShopResponse>> updateShop(
+            @PathVariable String shopId,
+            @Valid @RequestBody ShopRequest request,
+            @AuthenticationPrincipal JwtUserPrincipal owner
+    ) {
+        return ResponseEntity.ok(Map.of("shop", shopService.updateShop(shopId, request, owner.id())));
+    }
+
     @GetMapping("/shop/getshop")
     public ResponseEntity<Map<String, Object>> getOwnerShops(
             @AuthenticationPrincipal JwtUserPrincipal owner

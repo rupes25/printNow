@@ -394,6 +394,11 @@
     gap: 16px;
   }
 
+  .request-column[data-empty="true"] {
+    height: auto;
+    min-height: 160px;
+  }
+
   .request-column {
     height: 550px;
     padding: 15px;

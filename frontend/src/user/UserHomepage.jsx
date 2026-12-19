@@ -7,6 +7,8 @@ import "../css/userCSS/UserHomepage.css";
 import Navbar from "../components/Navbar";
 
 const UserHomepage = () => {
+  const [shopError, setShopError] = useState("");
+  const [loadingShops, setLoadingShops] = useState(true);
   const [shopDetail, setShopDetail] = useState([]);
   const [requests, setRequests] = useState([]);
   const [isLoadingRequests, setIsLoadingRequests] = useState(true);
@@ -17,18 +19,18 @@ const UserHomepage = () => {
       try {
         const response = await userApi.get("/user/shops");
 
-        setShopDetail(
-          Array.isArray(response.data?.shops)
-            ? response.data.shops
-            : []
-        );
-      } catch (err) {
-        alert("Something went wrong");
-        console.log(err);
+        setShopDetail(response.data.shops);
+        setShopError("");
+      } catch {
+        setShopError("Unable to load printing shops.");
+      } finally {
+        setLoadingShops(false);
       }
     };
 
     shopData();
+    const timer = window.setInterval(shopData, 15000);
+    return () => window.clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -36,7 +38,10 @@ const UserHomepage = () => {
     const loadRequests = async () => {
       try {
         const response = await userApi.get("/user/print-requests");
-        if (isMounted) setRequests(response.data?.requests || []);
+        if (isMounted) {
+          setRequestError("");
+          setRequests(response.data.requests);
+        }
       } catch {
         if (isMounted) setRequestError("Unable to load print requests.");
       } finally {
@@ -109,7 +114,7 @@ const UserHomepage = () => {
             </p>
 
             <div className="shops-container">
-              {shopDetail.length > 0 ? (
+              {loadingShops ? <p>Loading shops...</p> : shopError ? <p>{shopError}</p> : shopDetail.length > 0 ? (
                 <div className="shops-grid">
                   {shopDetail.map((shop) => (
                     <OwnerShop
@@ -144,7 +149,7 @@ const UserHomepage = () => {
 
             <span className="live-indicator">
               <span></span>
-              Live
+              {requestError ? "Offline" : "Live"}
             </span>
           </div>
 

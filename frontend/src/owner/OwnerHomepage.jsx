@@ -1,9 +1,40 @@
+import { useState, useEffect } from "react";
+import { ownerApi } from "../api/axios";
+import { useAuth } from "../auth/useAuth";
+import OwnerShop from "../components/OwnerShop";
 import Navbar from "../components/Navbar";
 import { useNavigate } from "react-router-dom";
 import "../css/ownerCSS/OwnerHomepage.css";
 
 const OwnerHomepage = () => {
   const navigate = useNavigate();
+
+  const { user } = useAuth();
+  const [shops, setShops] = useState(null);
+  const [pending, setPending] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    ownerApi.get("/owner/shop/getshop").then(({ data }) => {
+      if (mounted) setShops(data.shops);
+    }).catch(() => setError("Unable to load shops."));
+
+    const loadPending = async () => {
+      try {
+        const { data } = await ownerApi.get("/owner/requests/pending");
+        if (mounted) setPending(data.requests.length);
+      } catch {
+        if (mounted) setPending("Unavailable");
+      }
+    };
+    loadPending();
+    const timer = window.setInterval(loadPending, 5000);
+    return () => {
+      mounted = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const actions = [
     {
@@ -46,7 +77,7 @@ const OwnerHomepage = () => {
         <section className="owner-hero">
           <div className="hero-content">
             <span className="hero-eyebrow">
-              OWNER DASHBOARD
+              OWNER DASHBOARD · {user.name}
             </span>
 
             <h1>
@@ -77,8 +108,8 @@ const OwnerHomepage = () => {
 
               <div className="paper-bottom">
                 <div>
-                  <small>REQUESTS</small>
-                  <strong>Manage</strong>
+                  <small>PENDING</small>
+                  <strong>{pending ?? "…"}</strong>
                 </div>
 
                 <div>
@@ -130,6 +161,15 @@ const OwnerHomepage = () => {
                   </button>
                 </div>
               </article>
+            ))}
+          </div>
+        </section>
+        <section className="owner-section">
+          <div className="section-heading"><h2>Your shops</h2></div>
+          {error || (!shops ? "Loading shops..." : !shops.length && "Create your first shop to add services.")}
+          <div className="owner-actions">
+            {shops?.map((shop) => (
+              <OwnerShop key={shop._id} props={shop} owner />
             ))}
           </div>
         </section>

@@ -12,7 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -40,12 +42,22 @@ public class CustomerController {
         ));
     }
 
+    @PostMapping("/print-pages")
+    public ResponseEntity<Map<String, Integer>> countPages(
+            @RequestParam String shopId,
+            @RequestParam String serviceId,
+            @RequestPart List<MultipartFile> files
+    ) {
+        return ResponseEntity.ok(Map.of("pages", printRequestService.countPages(shopId, serviceId, files)));
+    }
+
     @PostMapping("/print-request")
     public ResponseEntity<Map<String, Object>> createPrintRequest(
-            @Valid @RequestBody PrintRequestCreate request,
+            @Valid @RequestPart PrintRequestCreate request,
+            @RequestPart List<MultipartFile> files,
             Authentication authentication
     ) {
-        PrintRequestResponse printRequest = printRequestService.create(request, authentication);
+        PrintRequestResponse printRequest = printRequestService.create(request, files, authentication);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "message", "Print request submitted successfully.",
                 "request", printRequest

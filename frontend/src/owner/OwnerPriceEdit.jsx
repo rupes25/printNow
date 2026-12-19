@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import {ownerApi} from "../api/axios";
 import "../css/ownerCSS/OwnerPriceZone.css";
 import "../css/componentCSS/PriceForm.css";
@@ -11,7 +12,6 @@ const OwnerPriceEdit = () => {
     const [price, setPrice] = useState("");
     const [isLoading, setIsLoading] = useState(true);
     const [isUpdating, setIsUpdating] = useState(false);
-    const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
     useEffect(() => {
@@ -19,18 +19,8 @@ const OwnerPriceEdit = () => {
 
         const loadService = async () => {
             try {
-                const shopResponse = await ownerApi.get("/owner/shop/getshop");
-                const ownerShop = shopResponse.data?.shops?.[0];
-
-                if (!ownerShop) {
-                    throw new Error("No shop created yet.");
-                }
-
-                const servicesResponse = await ownerApi.get(`/owner/shop/${ownerShop._id}/services`);
-                const selectedService = servicesResponse.data?.data?.find(
-                    (item) => item._id === serviceId
-                );
-
+                const response = await ownerApi.get("/owner/shop/service/" + encodeURIComponent(serviceId));
+                const selectedService = response.data.data;
                 if (!selectedService) {
                     throw new Error("Service not found.");
                 }
@@ -41,7 +31,7 @@ const OwnerPriceEdit = () => {
                 }
             } catch (err) {
                 if (isMounted) {
-                    setError(err.response?.data?.message || err.message || "Unable to load service.");
+                    setError(err.userMessage || "Unable to load service.");
                 }
             } finally {
                 if (isMounted) setIsLoading(false);
@@ -57,6 +47,7 @@ const OwnerPriceEdit = () => {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        if (isUpdating) return;
         const parsedPrice = Number(price);
 
         if (price === "" || !Number.isFinite(parsedPrice) || parsedPrice < 0) {
@@ -68,15 +59,15 @@ const OwnerPriceEdit = () => {
         setError("");
 
         try {
-            const response = await ownerApi.put(`/owner/shop/service/${serviceId}/price`, {
+            const response = await ownerApi.put(`/owner/shop/service/${encodeURIComponent(serviceId)}/price`, {
                 price: parsedPrice,
             });
             setService(response.data.data);
             setPrice(String(response.data.data.price));
-            setMessage("Price updated successfully.");
-            window.setTimeout(() => navigate("/owner/pricing"), 700);
+            toast.success("Price updated successfully.");
+            navigate("/owner/pricing?shopId=" + service.shopId);
         } catch (err) {
-            setError(err.response?.data?.message || "Unable to update price.");
+            setError(err.userMessage || "Unable to update price.");
         } finally {
             setIsUpdating(false);
         }
@@ -85,7 +76,7 @@ const OwnerPriceEdit = () => {
     return (
         <div className="price-zone-page">
             <header className="price-zone-header">
-                <button className="zone-back-button" onClick={() => navigate("/owner/pricing")}>
+                <button className="zone-back-button" onClick={() => navigate(service ? "/owner/pricing?shopId=" + service.shopId : "/owner/pricing")}>
                     ←
                 </button>
                 <div className="app-logo">Print<span>NOW</span></div>
@@ -102,7 +93,6 @@ const OwnerPriceEdit = () => {
 
                     {isLoading && <p className="pricing-status">Loading service...</p>}
                     {error && <p className="pricing-error">{error}</p>}
-                    {message && <p className="pricing-success">{message}</p>}
 
                     {!isLoading && service && (
                         <form className="price-form" onSubmit={handleSubmit}>
@@ -127,7 +117,7 @@ const OwnerPriceEdit = () => {
                                         id="new-price"
                                         type="number"
                                         min="0"
-                                        step="0.01"
+                                        step="0.01" max="99999999.99"
                                         value={price}
                                         onChange={(event) => setPrice(event.target.value)}
                                         disabled={isUpdating}

@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -25,8 +26,17 @@ public class PrintRequestService {
     private final PrintRequestRepository requestRepository;
     private final ShopService shopService;
     private final PrintingServiceManager printingServiceManager;
+    private final ImageService imageService;
 
-    public PrintRequestResponse create(PrintRequestCreate request, Authentication authentication) {
+    public int countPages(String shopId, String serviceId, List<MultipartFile> files) {
+        shopService.getActiveShop(shopId);
+        return imageService.countPages(files, printingServiceManager.getActiveService(serviceId, shopId));
+    }
+
+    public PrintRequestResponse create(PrintRequestCreate request, List<MultipartFile> files, Authentication authentication) {
+        if (requestRepository.existsBySubmissionId(request.getSubmissionId().toString())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Already submitted. Check your request history.");
+        }
         Shop shop = shopService.getActiveShop(request.getShopId());
         PrintingService service = printingServiceManager.getActiveService(
                 request.getServiceId(), request.getShopId()
@@ -39,10 +49,22 @@ public class PrintRequestService {
             );
         }
 
+        int pages = imageService.countPages(files, service);
+        if (pages != settings.getPages() || service.getPrice().compareTo(request.getPrice()) != 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pages or pricing changed. Select the service again.");
+        }
+        BigDecimal total = service.getPrice().multiply(BigDecimal.valueOf(pages))
+                .multiply(BigDecimal.valueOf(settings.getCopies()));
+        if (total.compareTo(new BigDecimal("99999999.99")) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The total exceeds the order limit.");
+        }
+
         Claims claims = authentication.getDetails() instanceof Claims tokenClaims
                 ? tokenClaims
                 : null;
         PrintRequest printRequest = new PrintRequest();
+        printRequest.setSubmissionId(request.getSubmissionId().toString());
+        printRequest.setServiceName(service.getPrintName());
         printRequest.setUserId(authentication.getName());
         String name = claims == null ? null : claims.get("name", String.class);
         String username = claims == null ? null : claims.get("username", String.class);
@@ -57,17 +79,10 @@ public class PrintRequestService {
         printRequest.setCopies(settings.getCopies());
         printRequest.setPrintMode(settings.getPrintMode());
         printRequest.setSide(settings.getSide());
-        printRequest.setTotalPrice(service.getPrice()
-                .multiply(BigDecimal.valueOf(settings.getPages()))
-                .multiply(BigDecimal.valueOf(settings.getCopies())));
-        printRequest.setFiles(request.getFiles().stream().map(file -> {
-            PrintRequest.FileInfo fileInfo = new PrintRequest.FileInfo();
-            fileInfo.setName(file.getName());
-            fileInfo.setSize(file.getSize());
-            fileInfo.setType(file.getType());
-            return fileInfo;
-        }).toList());
-        return toResponse(requestRepository.save(printRequest));
+        printRequest.setTotalPrice(total);
+        requestRepository.saveAndFlush(printRequest);
+        printRequest.getFiles().addAll(imageService.uploadDocuments(files));
+        return toResponse(printRequest);
     }
 
     public List<PrintRequestResponse> getForUser(String userId) {
@@ -84,14 +99,22 @@ public class PrintRequestService {
                 .toList();
     }
 
+    public PrintRequest.FileInfo getOwnerFile(String requestId, String fileId, String ownerId) {
+        return requestRepository.findById(requestId)
+                .filter(request -> ownerId.equals(request.getOwnerId()))
+                .stream().flatMap(request -> request.getFiles().stream())
+                .filter(file -> fileId.equals(file.getFileId()) && file.getPublicId() != null)
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found."));
+    }
+
     public PrintRequestResponse updateStatus(
             String requestId,
             String ownerId,
             PrintRequestStatus expectedStatus,
             PrintRequestStatus nextStatus
     ) {
-        PrintRequest request = requestRepository.findById(requestId)
-                .filter(item -> item.getOwnerId().equals(ownerId))
+        PrintRequest request = requestRepository.findByIdAndOwnerId(requestId, ownerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Print request not found."));
         if (request.getStatus() != expectedStatus) {
             throw new ResponseStatusException(
@@ -105,6 +128,7 @@ public class PrintRequestService {
     private PrintRequestResponse toResponse(PrintRequest request) {
         PrintRequestResponse response = new PrintRequestResponse();
         response.setId(request.getId());
+        response.setServiceName(request.getServiceName());
         response.setDocumentName(request.getDocumentName());
         response.setStatus(request.getStatus().name());
         response.setTotalPrice(request.getTotalPrice());
@@ -125,6 +149,7 @@ public class PrintRequestService {
 
         response.setFiles(request.getFiles().stream().map(file -> {
             PrintRequestCreate.FileInfo info = new PrintRequestCreate.FileInfo();
+            info.setFileId(file.getFileId());
             info.setName(file.getName());
             info.setSize(file.getSize());
             info.setType(file.getType());

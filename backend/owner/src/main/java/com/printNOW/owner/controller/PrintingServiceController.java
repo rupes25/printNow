@@ -41,6 +41,22 @@ public class PrintingServiceController {
         ));
     }
 
+    @GetMapping("/service/{serviceId}")
+    public ResponseEntity<Map<String, PrintingServiceResponse>> getService(
+            @PathVariable String serviceId, Authentication authentication
+    ) {
+        return ResponseEntity.ok(Map.of("data", serviceManager.getService(serviceId, authentication.getName())));
+    }
+
+    @PutMapping("/service/{serviceId}")
+    public ResponseEntity<Map<String, PrintingServiceResponse>> update(
+            @PathVariable String serviceId,
+            @Valid @RequestBody PrintingServiceRequest request,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(Map.of("data", serviceManager.update(serviceId, authentication.getName(), request)));
+    }
+
     @PutMapping("/service/{serviceId}/price")
     public ResponseEntity<Map<String, Object>> updatePrice(
             @PathVariable String serviceId,

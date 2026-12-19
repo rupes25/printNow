@@ -12,6 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
@@ -22,7 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "print_requests")
+@Table(name = "print_requests", uniqueConstraints = @UniqueConstraint(
+        name = "print_requests_submission_id_key", columnNames = "submission_id"
+))
 @Data
 @NoArgsConstructor
 public class PrintRequest {
@@ -53,6 +56,11 @@ public class PrintRequest {
 
     @Column(nullable = false)
     private String documentName;
+
+    private String serviceName;
+
+    @Column(name = "submission_id", updatable = false)
+    private String submissionId;
 
     @Column(nullable = false)
     private Integer pages;
@@ -90,5 +98,8 @@ public class PrintRequest {
         private long size;
         @Column(nullable = false)
         private String type;
+
+        private String fileId;
+        private String publicId;
     }
 }

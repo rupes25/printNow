@@ -1,69 +1,72 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {ownerApi} from "../api/axios";
+import toast from "react-hot-toast";
+import { ownerApi, warn } from "../api/axios";
+import { useLocation, useNavigate } from "react-router-dom";
 import "../css/ownerCSS/OwnerShopCreate.css";
 
 const OwnerShopCreate = () => {
   const navigate = useNavigate();
+  const shop = useLocation().state?.shop;
 
-  const [name, setname] = useState("");
-  const [description, setDescription] = useState("");
-  const [rating, setRating] = useState("");
-  const [review, setReview] = useState("");
-  const [status, setStatus] = useState("");
+  const [name, setname] = useState(shop?.name ?? "");
+  const [description, setDescription] = useState(shop?.description ?? "");
+  const [rating, setRating] = useState(shop?.rating ?? "");
+  const [review, setReview] = useState(shop?.review ?? "");
+  const [status, setStatus] = useState(shop?.status ?? "");
   const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState("");
+  const [imagePreview, setImagePreview] = useState(shop?.image ?? "");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     return () => {
-      if (imagePreview) URL.revokeObjectURL(imagePreview);
+      if (imagePreview.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
     };
   }, [imagePreview]);
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0] || null;
+    if (file && (!["image/jpeg", "image/png"].includes(file.type) || file.size > 10485760 || !file.size)) {
+      e.target.value = "";
+      setImageFile(null);
+      setImagePreview(shop?.image || "");
+      warn("Choose a JPG or PNG image up to 10 MB.");
+      return;
+    }
     setImageFile(file);
-    setImagePreview(file ? URL.createObjectURL(file) : "");
+    setImagePreview(file ? URL.createObjectURL(file) : shop?.image || "");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!imageFile) {
-      alert("Please choose a shop image");
-      return;
-    }
+    if (isSubmitting) return;
+    if (!imageFile && !shop?.image) return warn("Please choose a shop image.");
+    if (name.trim().length < 3 || description.trim().length < 10) return warn("Check the shop name and description.");
 
+    const loading = toast.loading(imageFile ? "Uploading shop image…" : "Saving shop…");
     try {
       setIsSubmitting(true);
-      const imageData = new FormData();
-      imageData.append("file", imageFile);
-      const uploadResponse = await ownerApi.post("/images/upload", imageData);
+      let imageUrl = shop?.image;
+      if (imageFile) {
+        const imageData = new FormData();
+        imageData.append("file", imageFile);
+        const upload = await ownerApi.post("/images/upload", imageData);
+        imageUrl = upload.data.imageUrl;
+        toast.loading("Image uploaded. Saving shop…", { id: loading });
+      }
+      const details = { name, imageUrl, description, rating: Number(rating), review: Number(review), status };
+      const response = shop
+        ? await ownerApi.put("/owner/shop/" + shop._id, details)
+        : await ownerApi.post("/owner/shop/register", details);
 
-      const response = await ownerApi.post("/owner/shop/register", {
-        name,
-        imageUrl: uploadResponse.data.imageUrl,
-        description,
-        rating: Number(rating),
-        review: Number(review),
-        status,
-      });
-
-      alert("Shop registered successfully");
-      console.log(response);
-      navigate('/owner/services', { state: { shopId: response.data.shop?._id } })
-
-      setname("");
-      setDescription("");
-      setRating("");
-      setReview("");
-      setStatus("");
-      setImageFile(null);
+      const shopId = response.data.shop._id;
+      toast.success(shop ? "Shop updated." : "Shop registered successfully.");
+      if (shop) navigate("/owner/pricing?shopId=" + shopId);
+      else navigate("/owner/services", { state: { shopId } });
     } catch (err) {
-      alert(err.response?.data?.message || "Something went wrong");
-      console.log(err);
+      if (!err.userMessage) toast.error("Unable to save shop.");
     } finally {
+      toast.dismiss(loading);
       setIsSubmitting(false);
     }
   };
@@ -88,7 +91,7 @@ const OwnerShopCreate = () => {
           <span className="intro-label">SHOP MANAGEMENT</span>
 
           <h1>
-            Create your
+            {shop ? "Update your" : "Create your"}
             <span> printing shop.</span>
           </h1>
 
@@ -118,13 +121,13 @@ const OwnerShopCreate = () => {
         <section className="shop-form-card">
           <div className="form-card-header">
             <div>
-              <span>NEW SHOP</span>
+              <span>{shop ? "EDIT SHOP" : "NEW SHOP"}</span>
               <h2>Shop information</h2>
             </div>
 
             <div className="form-status">
               <span></span>
-              Ready to create
+              Ready to save
 
             </div>
           </div>
@@ -140,7 +143,7 @@ const OwnerShopCreate = () => {
               <div className="upload-content">
                 <strong>Shop image</strong>
                 <span>
-                  {imageFile?.name || "Upload a clear image of your printing shop"}
+                  {imageFile?.name || "Choose a JPG or PNG up to 10 MB."}
                 </span>
               </div>
 
@@ -148,9 +151,11 @@ const OwnerShopCreate = () => {
                 Choose image
                 <input
                   id="shopImage"
+                  name="shopImage"
                   type="file"
-                  accept="image/*"
-                  required
+                  accept="image/jpeg,image/png"
+                  aria-required={!shop?.image}
+                  disabled={isSubmitting}
                   onChange={handleImageChange}
                 />
               </label>
@@ -162,7 +167,7 @@ const OwnerShopCreate = () => {
               <label htmlFor="shopName">Shop name</label>
 
               <input
-                id="shopName"
+                id="shopName" minLength={3} maxLength={30}
                 type="text"
                 placeholder="e.g. Campus Print Hub"
                 required
@@ -178,7 +183,7 @@ const OwnerShopCreate = () => {
                 id="description"
                 placeholder="Tell customers what makes your shop useful..."
                 required
-                minLength={20}
+                minLength={10} maxLength={1000}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows="4"
@@ -225,7 +230,7 @@ const OwnerShopCreate = () => {
               <label htmlFor="review">Number of reviews</label>
 
               <input
-                id="review"
+                id="review" max="1000"
                 type="number"
                 min="0"
                 placeholder="120"
@@ -242,7 +247,7 @@ const OwnerShopCreate = () => {
             </div>
 
             <button type="submit" className="create-shop-button" disabled={isSubmitting}>
-              {isSubmitting ? "Uploading image..." : "Create shop"}
+              {isSubmitting ? "Saving..." : shop ? "Update shop" : "Create shop"}
               <span>→</span>
             </button>
           </form>

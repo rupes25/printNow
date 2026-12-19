@@ -8,6 +8,7 @@ import com.printNOW.authentication_service.repository.UserRepository;
 import com.printNOW.authentication_service.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -16,12 +17,21 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+
+    @Value("${auth.cookie.secure:false}")
+    private boolean secureCookie;
+
+    @Value("${auth.cookie.same-site:Lax}")
+    private String sameSiteCookie;
 
     public RegisterRes register(RegisterReq req,HttpServletResponse response){
         String name = normalize(req.getName());
@@ -34,7 +44,10 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "All registration fields are required.");
         }
 
-        email = email.toLowerCase();
+        if (name.length() < 3 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use a name of at least 3 characters and a password of up to 72 bytes.");
+        }
+        email = email.toLowerCase(Locale.ROOT);
         if(userRepository.existsByUsername(username) || userRepository.existsByEmail(email)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This username or email is already taken.");
         }
@@ -68,14 +81,14 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email and password are required.");
         }
 
-        String login = usernameOrEmail.toLowerCase();
+        String login = usernameOrEmail.toLowerCase(Locale.ROOT);
         Users users = userRepository.findByUsername(usernameOrEmail)
                 .or(() -> userRepository.findByEmail(login))
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid login credentials.")
                 );
 
-        if (!passwordEncoder.matches(password, users.getPassword())) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72 || !passwordEncoder.matches(password, users.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid login credentials.");
         }
 
@@ -88,20 +101,7 @@ public class UserService {
 
 
     public void logout(HttpServletResponse response){
-        ResponseCookie cookie = ResponseCookie
-                .from("token","")
-                .httpOnly(true)
-                .secure(false)
-                .path("/")
-                .maxAge(0)
-                .sameSite("Lax")
-                .build();
-
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
-
+        response.addHeader(HttpHeaders.SET_COOKIE, buildTokenCookie("", 0).toString());
     }
 
     public RegisterRes getProfile(Authentication authentication) {
@@ -115,15 +115,17 @@ public class UserService {
 
 
     private void setTokenCookie(HttpServletResponse response, String token) {
-        ResponseCookie cookie = ResponseCookie.from("token", token)
-                .httpOnly(true)
-                .secure(false)
-                .path("/")
-                .maxAge(24 * 60 * 60)
-                .sameSite("Lax")
-                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, buildTokenCookie(token, 60 * 60).toString());
+    }
 
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    private ResponseCookie buildTokenCookie(String value, long maxAgeSeconds) {
+        return ResponseCookie.from("token", value)
+                .httpOnly(true)
+                .secure(secureCookie)
+                .path("/")
+                .maxAge(maxAgeSeconds)
+                .sameSite(sameSiteCookie)
+                .build();
     }
 
 

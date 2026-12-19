@@ -3,11 +3,12 @@ package com.printNOW.owner.dto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.util.List;
+import java.math.BigDecimal;
+import java.util.UUID;
 
 @Data
 public class PrintRequestCreate {
@@ -18,11 +19,14 @@ public class PrintRequestCreate {
     private String serviceId;
 
     @NotBlank
+    @Size(max = 255)
     private String documentName;
 
-    @NotEmpty
-    @Valid
-    private List<FileInfo> files;
+    @NotNull
+    private UUID submissionId;
+
+    @NotNull
+    private BigDecimal price;
 
     @NotNull
     @Valid
@@ -36,6 +40,7 @@ public class PrintRequestCreate {
         private long size;
         @NotBlank
         private String type;
+        private String fileId;
     }
 
     @Data

@@ -54,7 +54,7 @@ const OwnnerPriceZone = () => {
             <div className="deco-ring"></div>
 
             <div className="rate-preview">
-              <span>CURRENT RATE</span>
+              <span>EXAMPLE RATE</span>
               <strong>₹2</strong>
               <small>per page</small>
 

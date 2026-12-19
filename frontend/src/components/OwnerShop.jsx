@@ -2,10 +2,14 @@
 import { useNavigate } from "react-router-dom";
 import "../css/componentCSS/OwnerShop.css"
 
-const OwnerShop = ({ props = {}, showBtn = true }) => {
+const OwnerShop = ({ props = {}, showBtn = true, owner = false }) => {
   const navigate = useNavigate();
 
-    const handlePrintNow = () => {
+  const handlePrintNow = () => {
+    if (owner) {
+      navigate(`/owner/pricing?shopId=${props._id}`);
+      return;
+    }
     navigate(`/user/shopoption/${props._id}`, {
       state: {
         shop: props,
@@ -37,7 +41,7 @@ const OwnerShop = ({ props = {}, showBtn = true }) => {
             <span className="shop-location">Print service</span>
           </div>
 
-          {props.rating && (
+          {props.rating != null && (
             <div className="shop-rating">
               ★ {props.rating}
             </div>
@@ -60,7 +64,7 @@ const OwnerShop = ({ props = {}, showBtn = true }) => {
             className="shop-btn"
             onClick={handlePrintNow}
           >
-            Print Now
+            {owner ? "Manage shop" : "Print Now"}
             <span>→</span>
           </button>
         )}

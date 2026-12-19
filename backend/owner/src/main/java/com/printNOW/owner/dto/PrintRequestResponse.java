@@ -12,6 +12,7 @@ public class PrintRequestResponse {
     @JsonProperty("_id")
     private String id;
     private String documentName;
+    private String serviceName;
     private String status;
     private BigDecimal totalPrice;
     private ShopSummary shop;

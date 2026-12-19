@@ -36,6 +36,7 @@ const UserPrintType = ({ service, shop }) => {
                 </div>
 
                 <div className="print-card-info">
+                    <span>{[service.pdf && "PDF", service.image && "JPG / PNG"].filter(Boolean).join(" · ")}</span>
                     {service.printMode.map((mode) => (
                         <span key={mode}>{formatPrintMode(mode)}</span>
                     ))}
@@ -48,7 +49,7 @@ const UserPrintType = ({ service, shop }) => {
                 <button
                     className="change-price-btn"
                     onClick={() => navigate("/user/printdetails", {
-                        state: { shop, service },
+                        state: { shop, service, submissionId: crypto.randomUUID() },
                     })}
                 >
                     Print Now

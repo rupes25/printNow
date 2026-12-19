@@ -16,17 +16,14 @@ const PriceForm = () => {
     const loadServices = async () => {
       try {
         const shopResponse = await ownerApi.get("/owner/shop/getshop");
-        const shop = shopResponse.data?.shops?.[0];
-        if (!shop) {
-          if (isMounted) setServices([]);
-          return;
-        }
-
-        const servicesResponse = await ownerApi.get(`/owner/shop/${shop._id}/services`);
-        if (isMounted) setServices(servicesResponse.data?.data || []);
+        const results = await Promise.all(shopResponse.data.shops.map(async (shop) => {
+          const response = await ownerApi.get("/owner/shop/" + shop._id + "/services");
+          return response.data.data.map((service) => ({ ...service, shopName: shop.name }));
+        }));
+        if (isMounted) setServices(results.flat());
       } catch (requestError) {
         if (isMounted) {
-          setError(requestError.response?.data?.message || "Unable to load printing prices.");
+          setError(requestError.userMessage || "Unable to load printing prices.");
         }
       } finally {
         if (isMounted) setIsLoading(false);
@@ -68,7 +65,7 @@ const PriceForm = () => {
 
             <div>
               <strong>{service.printName}</strong>
-              <small>{service.description}</small>
+              <small>{service.shopName} · {service.description}</small>
             </div>
           </div>
 

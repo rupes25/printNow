@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-// import auth from "../api/axios";
+import toast from "react-hot-toast";
 import {authApi} from "../api/axios"
 import AuthContext from "./AuthContextValue";
 
@@ -16,7 +16,7 @@ export const AuthProvider = ({ children }) => {
             const response = await authApi.get("/login/profile");
             const authenticatedUser = response.data?.user;
 
-            if (!authenticatedUser?.role) {
+            if (!authenticatedUser?.id || !["user", "owner"].includes(authenticatedUser.role)) {
                 throw new Error("Invalid profile response");
             }
 
@@ -29,11 +29,9 @@ export const AuthProvider = ({ children }) => {
     }, [clearAuth]);
 
     const logout = useCallback(async () => {
-        try {
-            await authApi.post("/logout");
-        } finally {
-            clearAuth();
-        }
+        await authApi.post("/logout");
+        clearAuth();
+        toast.success("Logged out successfully.", { id: "logout" });
     }, [clearAuth]);
 
     useEffect(() => {

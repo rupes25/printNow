@@ -6,6 +6,7 @@ const UserNotification = ({ request }) => {
   const message = {
     PENDING: "Your print request is waiting for shop approval.",
     ACCEPTED: "The shop owner accepted your print request.",
+    REJECTED: "The shop declined your print request.",
     COMPLETED: "Your printing request has been completed.",
   }[request.status] || "Your print request status was updated.";
 
@@ -32,12 +33,18 @@ const UserNotification = ({ request }) => {
 
         <div>
           <span>PRICE</span>
-          <strong>₹{request.totalPrice}</strong>
+          <strong>₹{request.totalPrice.toFixed(2)}</strong>
         </div>
       </div>
 
       <div className="notification-message">
         {message}
+        <details>
+          <summary>Request details</summary>
+          <p>{request.serviceName} · {request.pages} pages × {request.copies} copies</p>
+          <p>{request.printMode} · {request.side} side</p>
+          {request.files.map((file, index) => <p key={index}>{file.name}</p>)}
+        </details>
       </div>
     </article>
   );
