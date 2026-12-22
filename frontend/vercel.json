@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://printnow-auth.onrender.com/api/auth/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://printnow-96lw.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
